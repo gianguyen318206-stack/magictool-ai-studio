@@ -38,7 +38,7 @@ const PAGE_HEADERS: Record<
   '/app/support-magic': {
     badgeTitle: 'AI Copilot',
     highlightTitle: 'Support Magic Assistant',
-    subtitle: 'Trợ lý đạo diễn kịch bản & tối ưu hóa câu lệnh chạy trên Gemini 4 Argon / Opus.',
+    subtitle: 'Trợ lý đạo diễn kịch bản & tối ưu hóa câu lệnh Prompt chuyên sâu.',
   },
   '/app/creations': {
     badgeTitle: 'Studio Library',
@@ -52,8 +52,8 @@ const PAGE_HEADERS: Record<
   },
   '/app/settings': {
     badgeTitle: 'System Config',
-    highlightTitle: 'Cài Đặt & Kết Nối 9Router',
-    subtitle: 'Quản lý cấu hình giao diện, model Support Magic và tài khoản Muse AI 1 tỷ token.',
+    highlightTitle: 'Cài Đặt & Kết Nối API',
+    subtitle: 'Quản lý cấu hình giao diện, model Support Magic và kết nối AI Gateway.',
   },
 };
 
@@ -101,7 +101,7 @@ export function Topbar() {
           <Link
             href="/app/support-magic"
             className="relative p-2.5 rounded-xl bg-white hover:bg-indigo-50/70 border border-[#E2E6F4] text-[#434C68] shadow-sm transition"
-            title="Thông báo & Trạng thái 9Router"
+            title="Mở trợ lý Support Magic"
           >
             <Bell className="w-4 h-4" />
             <span className="w-2 h-2 rounded-full bg-rose-500 absolute top-2 right-2" />
@@ -139,7 +139,7 @@ export function Topbar() {
                 </div>
                 <div>
                   <h3 className="font-bold text-base">Hướng Dẫn Sử Dụng Nhanh</h3>
-                  <p className="text-xs text-[#64708D]">Quy trình 3 bước kết hợp Support Magic & Muse AI</p>
+                  <p className="text-xs text-[#64708D]">Quy trình 3 bước kết hợp Support Magic & Creative Studio</p>
                 </div>
               </div>
               <button
@@ -159,7 +159,7 @@ export function Topbar() {
                   <p className="mt-0.5">
                     Nhập ý tưởng tiếng Việt ngắn gọn vào ô Prompt rồi nhấn nút{' '}
                     <strong>“🪄 Support Magic viết giúp”</strong> (hoặc mở tab <strong>Support Magic</strong>) để{' '}
-                    <strong>Gemini 4 Argon</strong> tự động viết câu lệnh điện ảnh chi tiết.
+                    trợ lý AI tự động viết câu lệnh điện ảnh chi tiết.
                   </p>
                 </div>
               </div>
@@ -178,10 +178,10 @@ export function Topbar() {
               <div className="p-3.5 rounded-2xl bg-[#F5F7FF] border border-[#E2E6F4] flex items-start gap-3">
                 <Video className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
                 <div>
-                  <div className="font-bold text-[#181D30]">Bước 3: Kết xuất bằng Muse AI (1 Tỷ Token)</div>
+                  <div className="font-bold text-[#181D30]">Bước 3: Kết xuất Ảnh & Video MP4</div>
                   <p className="mt-0.5">
-                    Nhấn nút <strong>“Tạo ngay”</strong>. Yêu cầu sẽ đi qua <code>9Router</code> tới tài khoản{' '}
-                    <strong>Muse AI</strong> của bạn và tự động lưu file về thư mục <code>D:\Tool tạo video\outputs</code>.
+                    Nhấn nút <strong>“Tạo ngay”</strong>. Yêu cầu sẽ được xử lý qua{' '}
+                    <strong>AI Gateway / Cloud Engine</strong> và lưu vào bộ sưu tập IndexedDB hoặc Supabase Storage (nếu có cấu hình).
                   </p>
                 </div>
               </div>
@@ -190,7 +190,7 @@ export function Topbar() {
             <div className="pt-2 flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-[11px] text-emerald-700 font-semibold">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                Đã kết nối 9Router (localhost:20128) & Muse Web
+                Offline-First Studio + Optional Cloud Sync
               </span>
               <button
                 type="button"

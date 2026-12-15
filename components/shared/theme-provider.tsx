@@ -23,7 +23,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   theme: 'light',
   reducedMotion: false,
   displayName: 'Nhà Sáng Tạo',
-  supportMagicModel: 'ag/gemini-4-argon',
+  supportMagicModel: 'gpt-4o-mini',
 };
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
@@ -33,15 +33,18 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('magictool_settings_v2');
-      if (saved) {
-        setSettings({ ...DEFAULT_SETTINGS, ...JSON.parse(saved) });
+    const timer = setTimeout(() => {
+      try {
+        const saved = localStorage.getItem('magictool_settings_v2');
+        if (saved) {
+          setSettings({ ...DEFAULT_SETTINGS, ...JSON.parse(saved) });
+        }
+      } catch {
+        // ignore
       }
-    } catch {
-      // ignore
-    }
-    setMounted(true);
+      setMounted(true);
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {

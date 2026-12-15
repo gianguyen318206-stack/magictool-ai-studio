@@ -11,9 +11,7 @@ import {
   ArrowRight,
   Crown,
   CheckCircle2,
-  Play,
   Layers,
-  Zap,
 } from 'lucide-react';
 import { db, syncCloudToLocal } from '@/lib/db';
 import { Creation, Project } from '@/types';
@@ -24,8 +22,9 @@ export default function AppHomePage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [routerStatus, setRouterStatus] = useState<{
     online: boolean;
-    museConnected: boolean;
-  }>({ online: true, museConnected: true });
+    gatewayConfigured: boolean;
+    mode: string;
+  }>({ online: true, gatewayConfigured: false, mode: 'Cloud Fallback + Local FFmpeg' });
 
   useEffect(() => {
     async function load() {
@@ -45,7 +44,8 @@ export default function AppHomePage() {
         if (d) {
           setRouterStatus({
             online: Boolean(d.online),
-            museConnected: Boolean(d.museConnected),
+            gatewayConfigured: Boolean(d.gatewayConfigured),
+            mode: d.mode || 'Cloud Fallback + Local FFmpeg',
           });
         }
       })
@@ -65,9 +65,9 @@ export default function AppHomePage() {
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-indigo-200">
               <Crown className="w-3.5 h-3.5 text-amber-400" />
               <span>
-                {routerStatus.museConnected
-                  ? 'Đã kết nối Muse AI (Quỹ 1.000.000.000 Token miễn phí qua 9Router)'
-                  : 'Hệ thống 9Router AI Studio Sẵn Sàng'}
+                {routerStatus.gatewayConfigured && routerStatus.online
+                  ? `Đã kết nối ${routerStatus.mode}`
+                  : 'MagicTool AI Studio • Sẵn sàng (Cloud Fallback + FFmpeg)'}
               </span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
@@ -113,11 +113,11 @@ export default function AppHomePage() {
             <div className="space-y-1.5 pr-2">
               <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                Muse AI Active
+                Studio Active
               </span>
-              <div className="text-sm font-bold text-white">Chuẩn kết xuất Ảnh & Video HD</div>
+              <div className="text-sm font-bold text-white">Chuẩn kết xuất Ảnh &amp; Video HD</div>
               <div className="text-xs text-indigo-200/80">
-                Lưu tự động vào <code className="text-cyan-300">D:\Tool tạo video\outputs</code>
+                Lưu cục bộ <code className="text-cyan-300">IndexedDB</code> &amp; Cloud Storage tùy chọn
               </div>
             </div>
           </div>
@@ -162,7 +162,7 @@ export default function AppHomePage() {
             Tạo Video Điện Ảnh
           </h3>
           <p className="text-xs text-[#646B89] mt-1">
-            Tạo video từ văn bản hoặc biến ảnh tĩnh thành chuyển động mượt mà với Muse Video.
+            Tạo video từ văn bản hoặc biến ảnh tĩnh thành chuyển động mượt mà với FFmpeg Motion.
           </p>
         </Link>
 

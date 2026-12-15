@@ -29,15 +29,19 @@ export default function CreationsPage() {
     setTimeout(() => setToastMsg(null), 3000);
   };
 
-  useEffect(() => {
-    loadCreations();
-  }, []);
-
   async function loadCreations() {
     await syncCloudToLocal();
     const items = await db.creations.orderBy('createdAt').reverse().toArray();
     setCreations(items);
   }
+
+  useEffect(() => {
+    void (async () => {
+      await syncCloudToLocal();
+      const items = await db.creations.orderBy('createdAt').reverse().toArray();
+      setCreations(items);
+    })();
+  }, []);
 
   async function handleDelete(id: string) {
     await db.creations.delete(id);
@@ -151,8 +155,7 @@ export default function CreationsPage() {
             Chưa có tác phẩm nào trong danh mục này
           </h3>
           <p className="text-xs text-[#646B89] max-w-md mx-auto">
-            Hãy bắt đầu tạo mô hình 3D, hình ảnh hoặc thước phim đầu tiên của bạn với quỹ 1 tỷ Token
-            Muse AI.
+            Hãy bắt đầu tạo hình ảnh hoặc thước phim đầu tiên của bạn trong AI Studio.
           </p>
           <div className="flex items-center justify-center gap-3 pt-2">
             <button
@@ -210,7 +213,7 @@ export default function CreationsPage() {
                       </span>
                       {!item.isDemo && (
                         <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-emerald-500 text-white shadow">
-                          Muse AI
+                          Studio AI
                         </span>
                       )}
                     </div>

@@ -47,7 +47,7 @@ export default function LandingPage() {
         <div className="lg:col-span-6 space-y-5">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#DCE1F4] shadow-sm text-xs font-bold text-[#6C47FF]">
             <Crown className="w-4 h-4 text-amber-500" />
-            <span>Đã tích hợp Muse AI (1.000.000.000 Token) & 9Router</span>
+            <span>Open-Source Next.js AI Creative Studio</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-[#181D30] leading-[1.15]">
@@ -88,11 +88,11 @@ export default function LandingPage() {
             </span>
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-              Quỹ 1 Tỷ Token miễn phí
+              OpenAI-Compatible & FFmpeg
             </span>
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-              Tự động lưu file về ổ đĩa
+              Lưu trữ Offline-First (IndexedDB)
             </span>
           </div>
         </div>
@@ -113,7 +113,7 @@ export default function LandingPage() {
       </main>
 
       <footer className="relative z-10 max-w-7xl w-full mx-auto px-6 py-4 text-center text-xs text-[#8E95B2]">
-        MagicTool AI Studio V1.0 • Powered by Muse AI (1B Token) & 9Router Local Gateway
+        MagicTool AI Studio • Open-Source Creative Studio for Image &amp; Video Generation
       </footer>
     </div>
   );

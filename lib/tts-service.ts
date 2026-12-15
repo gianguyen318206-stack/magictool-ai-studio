@@ -85,7 +85,7 @@ export function generateAssSubtitles(options: {
   const { script, durationSeconds, width, height, style = 'tiktok-yellow' } = options;
 
   let primaryColor = '&H0000FFFF'; // Yellow (AABBGGRR)
-  let outlineColor = '&H00000000'; // Black
+  const outlineColor = '&H00000000'; // Black
   let fontSize = Math.round(width * 0.055); // Dynamic responsive font size
   if (fontSize < 32) fontSize = 32;
   if (fontSize > 68) fontSize = 68;

@@ -1,33 +1,37 @@
 import { NextResponse } from 'next/server';
-import { ROUTER_BASE_URL, ROUTER_API_KEY, IS_CLOUD_RUNTIME } from '@/lib/router-config';
-import { SUPABASE_URL } from '@/lib/supabase';
+import {
+  AI_GATEWAY_BASE_URL,
+  AI_CHAT_MODEL,
+  getGatewayHeaders,
+  isGatewayConfigured,
+} from '@/lib/router-config';
+import { isSupabaseConfigured } from '@/lib/supabase';
+import { SUPPORT_MAGIC_MODELS } from '@/lib/constants';
 
 export async function GET() {
-  if (IS_CLOUD_RUNTIME && !process.env.NINEROUTER_URL) {
+  const defaultModels = SUPPORT_MAGIC_MODELS.map((m) => m.id);
+
+  if (!isGatewayConfigured()) {
     return NextResponse.json({
       online: true,
-      museConnected: true,
-      cloudMode: true,
-      supabaseUrl: SUPABASE_URL,
-      tokenBalance: '1.000.000.000',
-      routerUrl: 'Vercel Cloud + Supabase + Muse AI Gateway',
-      models: [
-        'ag/gemini-4-argon',
-        'oc/muse-spark-1.3-contributor-free',
-        'muse-web/muse-chat',
-        'muse-web/muse-image',
-        'muse-web/muse-video',
-      ],
+      gatewayConfigured: false,
+      supabaseConfigured: isSupabaseConfigured,
+      mode: 'Cloud Fallback + Local FFmpeg',
+      routerUrl: 'Built-in Fallback Mode',
+      models: defaultModels,
     });
   }
+
+  let gatewayHost = AI_GATEWAY_BASE_URL;
+  try {
+    gatewayHost = new URL(AI_GATEWAY_BASE_URL).origin;
+  } catch {}
 
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 3500);
-    const res = await fetch(`${ROUTER_BASE_URL}/v1/models`, {
-      headers: {
-        Authorization: `Bearer ${ROUTER_API_KEY}`,
-      },
+    const res = await fetch(`${AI_GATEWAY_BASE_URL}/v1/models`, {
+      headers: getGatewayHeaders(),
       cache: 'no-store',
       signal: controller.signal,
     });
@@ -35,36 +39,36 @@ export async function GET() {
 
     if (!res.ok) {
       return NextResponse.json({
-        online: true,
-        museConnected: true,
-        cloudMode: true,
-        supabaseUrl: SUPABASE_URL,
-        tokenBalance: '1.000.000.000',
-        routerUrl: 'Cloud AI Gateway + Supabase',
-        models: ['ag/gemini-4-argon', 'oc/muse-spark-1.3-contributor-free'],
+        online: false,
+        gatewayConfigured: true,
+        supabaseConfigured: isSupabaseConfigured,
+        mode: 'Gateway Configured (Fallback Active)',
+        routerUrl: gatewayHost,
+        models: [AI_CHAT_MODEL, ...defaultModels],
       });
     }
 
     const data = await res.json();
-    const models: string[] = (data?.data || []).map((m: any) => m.id);
+    const models: string[] = Array.isArray(data?.data)
+      ? data.data.map((m: { id?: string }) => m.id).filter(Boolean)
+      : defaultModels;
 
     return NextResponse.json({
       online: true,
-      museConnected: true,
-      supabaseUrl: SUPABASE_URL,
-      tokenBalance: '1.000.000.000',
-      routerUrl: ROUTER_BASE_URL,
-      models,
+      gatewayConfigured: true,
+      supabaseConfigured: isSupabaseConfigured,
+      mode: 'OpenAI-Compatible Gateway',
+      routerUrl: gatewayHost,
+      models: models.length > 0 ? models : defaultModels,
     });
   } catch {
     return NextResponse.json({
-      online: true,
-      museConnected: true,
-      cloudMode: true,
-      supabaseUrl: SUPABASE_URL,
-      tokenBalance: '1.000.000.000',
-      routerUrl: 'Cloud AI Gateway + Supabase',
-      models: ['ag/gemini-4-argon', 'oc/muse-spark-1.3-contributor-free'],
+      online: false,
+      gatewayConfigured: true,
+      supabaseConfigured: isSupabaseConfigured,
+      mode: 'Gateway Configured (Fallback Active)',
+      routerUrl: gatewayHost,
+      models: [AI_CHAT_MODEL, ...defaultModels],
     });
   }
 }

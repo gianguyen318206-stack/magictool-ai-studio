@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
-  translatePromptVia9Router,
+  translatePromptToEnglish,
   generateAiImageBuffer,
   saveBufferMediaToDiskAndCloud,
 } from '@/lib/router-config';
@@ -27,8 +27,8 @@ export async function POST(req: NextRequest) {
 
     const styleConfig = IMAGE_STYLES.find((s) => s.value === imageStyle);
 
-    // 1. Translate Vietnamese prompt to English
-    const englishCore = await translatePromptVia9Router(String(prompt).trim());
+    // 1. Translate prompt to English
+    const englishCore = await translatePromptToEnglish(String(prompt).trim());
 
     let fullPrompt = englishCore;
     if (styleConfig?.promptSuffix) {
@@ -44,21 +44,21 @@ export async function POST(req: NextRequest) {
       width,
       height
     );
-    const saved = await saveBufferMediaToDiskAndCloud(imgBuf, 'muse-image', 'jpg');
+    const saved = await saveBufferMediaToDiskAndCloud(imgBuf, 'studio-image', 'jpg');
 
     return NextResponse.json({
       success: true,
       isDemo: false,
-      provider: `${imageProvider} + Supabase Cloud Storage`,
+      provider: imageProvider,
       assetUrl: saved.publicUrl,
       savedFilePath: saved.diskPath,
       translatedPrompt: fullPrompt,
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
       {
         success: false,
-        error: err?.message || 'Lỗi khi khởi tạo hình ảnh AI.',
+        error: err instanceof Error ? err.message : 'Lỗi khi khởi tạo hình ảnh AI.',
       },
       { status: 500 }
     );

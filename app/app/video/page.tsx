@@ -29,7 +29,6 @@ import {
   VolumeX,
   X,
   Mic,
-  Type,
 } from 'lucide-react';
 import { db, syncCloudToLocal } from '@/lib/db';
 import {
@@ -128,45 +127,6 @@ export default function VideoStudioPage() {
     setTimeout(() => setToastMsg(null), 3500);
   };
 
-  useEffect(() => {
-    loadInitialData();
-
-    const prefill = sessionStorage.getItem('magictool_prefill_video_prompt');
-    if (prefill) {
-      setPrompt(prefill);
-      sessionStorage.removeItem('magictool_prefill_video_prompt');
-      showToast('Đã nạp kịch bản video từ Support Magic AI!');
-    }
-
-    const refImgRaw = sessionStorage.getItem('magictool_reference_image');
-    if (refImgRaw) {
-      try {
-        const parsed = JSON.parse(refImgRaw);
-        if (parsed?.url) {
-          setVideoMode('image-to-video');
-          setReferenceImageUrl(parsed.url);
-          setReferenceTitle(parsed.title || 'Ảnh từ Tạo Ảnh AI');
-          if (parsed.prompt) setPrompt(parsed.prompt);
-          showToast('Đã nạp ảnh gốc từ Tạo Ảnh AI để chuyển thành Video!');
-        }
-      } catch {
-        // ignore
-      }
-      sessionStorage.removeItem('magictool_reference_image');
-    }
-
-    const handlePrefillEvent = (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      if (detail?.type === 'video' && detail?.prompt) {
-        setPrompt(detail.prompt);
-        showToast('Đã nạp kịch bản video từ Support Magic AI!');
-      }
-    };
-
-    window.addEventListener('magictool:prefill-prompt', handlePrefillEvent);
-    return () => window.removeEventListener('magictool:prefill-prompt', handlePrefillEvent);
-  }, []);
-
   async function loadInitialData() {
     try {
       await syncCloudToLocal();
@@ -207,6 +167,50 @@ export default function VideoStudioPage() {
       console.error('Failed to load initial video studio data:', err);
     }
   }
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void loadInitialData();
+
+      const prefill = sessionStorage.getItem('magictool_prefill_video_prompt');
+      if (prefill) {
+        setPrompt(prefill);
+        sessionStorage.removeItem('magictool_prefill_video_prompt');
+        showToast('Đã nạp kịch bản video từ Support Magic AI!');
+      }
+
+      const refImgRaw = sessionStorage.getItem('magictool_reference_image');
+      if (refImgRaw) {
+        try {
+          const parsed = JSON.parse(refImgRaw);
+          if (parsed?.url) {
+            setVideoMode('image-to-video');
+            setReferenceImageUrl(parsed.url);
+            setReferenceTitle(parsed.title || 'Ảnh từ Tạo Ảnh AI');
+            if (parsed.prompt) setPrompt(parsed.prompt);
+            showToast('Đã nạp ảnh gốc từ Tạo Ảnh AI để chuyển thành Video!');
+          }
+        } catch {
+          // ignore
+        }
+        sessionStorage.removeItem('magictool_reference_image');
+      }
+    }, 0);
+
+    const handlePrefillEvent = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail?.type === 'video' && detail?.prompt) {
+        setPrompt(detail.prompt);
+        showToast('Đã nạp kịch bản video từ Support Magic AI!');
+      }
+    };
+
+    window.addEventListener('magictool:prefill-prompt', handlePrefillEvent);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('magictool:prefill-prompt', handlePrefillEvent);
+    };
+  }, []);
 
   function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -280,7 +284,7 @@ export default function VideoStudioPage() {
             imageStyle: style,
             motionPreset,
             videoDurationSeconds: duration,
-            model: 'muse-web/muse-video',
+            model: 'default-video',
             enableVoiceover,
             voiceId,
             voiceScript: voiceScript.trim() || undefined,
@@ -865,7 +869,7 @@ export default function VideoStudioPage() {
                       <button
                         key={s.id}
                         type="button"
-                        onClick={() => setSubtitleStyle(s.id as any)}
+                        onClick={() => setSubtitleStyle(s.id)}
                         className={`p-2 rounded-xl border text-center transition-all cursor-pointer ${
                           subtitleStyle === s.id
                             ? 'border-[#6C47FF] bg-[#F5F2FF] text-[#6C47FF]'
@@ -927,7 +931,7 @@ export default function VideoStudioPage() {
               </span>
               <span className="text-[#CBD2EC]">|</span>
               <span>
-                Chi phí: <strong className="text-[#6C47FF]">5 Credit</strong> (Quỹ 1 Tỷ Token)
+                Chế độ: <strong className="text-[#6C47FF]">FFmpeg + AI Video Engine</strong>
               </span>
             </div>
           </div>
@@ -1103,15 +1107,15 @@ export default function VideoStudioPage() {
                       Thông số kỹ thuật Video AI
                     </h3>
                     <p className="text-xs text-[#646B89]">
-                      Kết xuất Video MP4 qua hệ thống AI Studio • Muse AI (Quỹ 1.000.000.000 Token)
+                      Kết xuất Video MP4 qua hệ thống AI Studio • Gateway &amp; FFmpeg Engine
                     </p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div className="p-3.5 rounded-2xl bg-white border border-[#E2E6F4]">
-                    <span className="text-[#8E95B2] block mb-1">Định dạng & Engine</span>
-                    <strong className="text-[#181D30]">MP4 H.264 60FPS • Muse Video AI</strong>
+                    <span className="text-[#8E95B2] block mb-1">Định dạng &amp; Engine</span>
+                    <strong className="text-[#181D30]">MP4 H.264 • FFmpeg / AI Gateway</strong>
                   </div>
                   <div className="p-3.5 rounded-2xl bg-white border border-[#E2E6F4]">
                     <span className="text-[#8E95B2] block mb-1">Cấu hình quay</span>
@@ -1130,7 +1134,7 @@ export default function VideoStudioPage() {
                     <span className="text-[#8E95B2] block mb-1">Đường dẫn lưu trữ tự động</span>
                     <code className="text-[#6C47FF] font-mono text-[11px]">
                       {selectedPreview.savedFilePath ||
-                        'D:\\Tool tạo video\\outputs\\muse-video-output.mp4'}
+                        '/outputs/studio-video-output.mp4'}
                     </code>
                   </div>
                 </div>
@@ -1141,7 +1145,7 @@ export default function VideoStudioPage() {
                   <FolderOpen className="w-4 h-4 text-[#6C47FF]" />
                   Tự động đồng bộ vào Kho Sáng Tạo
                 </span>
-                <span className="font-semibold text-emerald-600">● Đã kết nối 1 Tỷ Token</span>
+                <span className="font-semibold text-emerald-600">● Sẵn sàng kết xuất</span>
               </div>
             </div>
           )}

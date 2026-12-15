@@ -1,83 +1,152 @@
-# 🪄 MagicTool AI V1.0 — Nền Tảng Sáng Tạo Ảnh & Video AI
+# MagicTool AI Studio
 
-> **MagicTool AI** là website studio chuyên biệt dành cho người sáng tạo nội dung, tập trung vào hai năng lực cốt lõi: **Image Studio** (Tạo hình ảnh) và **Video Studio** (Tạo video).
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6)](https://www.typescriptlang.org/)
 
----
+An open-source **Next.js + TypeScript AI Creative Studio** for generating AI images, composing motion MP4 videos with **FFmpeg**, synthesizing neural voiceovers (**Microsoft Edge TTS**), burning TikTok/Shorts-style `.ass` subtitles, and engineering prompts via the built-in **Support Magic** copilot.
 
-## 🌟 Tổng Quan Phiên Bản V1.0 (Demo Ready)
-
-* **Giao diện:** Dark Mode cao cấp độc lập (`#0B0D17`, `#141827`, `#8B5CF6`), có hỗ trợ chuyển đổi Light Mode, thuần tiếng Việt 100%.
-* **Kiến trúc Offline-First:** Dữ liệu dự án, bộ sưu tập và lịch sử tác vụ được lưu trữ an toàn ngay trên trình duyệt máy bạn thông qua **IndexedDB (Dexie.js)** và **localStorage**. Không gửi dữ liệu người dùng lên máy chủ ngoài.
-* **Mock Generation Engine:** V1.0 hoạt động ở chế độ mô phỏng trung thực, mọi sản phẩm tạo ra đều có nhãn **“DEMO / Minh họa”**, không tạo các nút tải xuống MP4 giả mạo khi chưa có file thực tế.
-* **AI Integration Ready:** Kiến trúc tách biệt qua interface `GenerationProvider`, sẵn sàng kết nối các API AI thật trong tương lai mà không cần viết lại giao diện.
+Built with an **offline-first architecture** powered by IndexedDB (Dexie.js), optional OpenAI-compatible AI Gateway integration, and optional Supabase cloud sync & media storage.
 
 ---
 
-## 🚀 Cách Cài Đặt & Chạy Ứng Dụng
+## Features
 
-### 1. Khởi động môi trường phát triển (Development)
+- **Image Studio (`/app/image`):** Generate images across 5 aspect ratios (`1:1`, `16:9`, `9:16`, `4:3`, `3:4`) and 5 visual style presets, with interactive zoom/pan inspection and prompt enhancement.
+- **Video Motion Studio (`/app/video`):**
+  - **Text-to-Video & Image-to-Video** workflows via a configured OpenAI-compatible gateway or local FFmpeg `zoompan` motion rendering (`static`, `dolly`, `pan`, `drone`).
+  - **Neural Voiceover (`lib/tts-service.ts`):** Synthesizes Vietnamese and English narration with `node-edge-tts` (with fallback support).
+  - **Automated `.ass` Subtitles:** Generates styled lower-third captions (`tiktok-yellow`, `modern-white`, `neon-cyan`) muxed into H.264 MP4 output via FFmpeg.
+- **Support Magic Copilot (`/app/support-magic` & floating drawer):** Interactive prompt director and one-click prompt enhancer that exports `[PROMPT_ANH]` and `[PROMPT_VIDEO]` directly into Image/Video Studios.
+- **Projects & Creations Library (`/app/projects`, `/app/creations`):** Organize generated media into campaigns, preview assets, export JSON backups, and sync seamlessly with IndexedDB.
+- **Zero-Config Fallback Mode:** Works out of the box locally without requiring API keys or cloud credentials; plug in any OpenAI-compatible endpoint or Supabase project whenever needed.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| Styling | Tailwind CSS v4, Lucide React |
+| Client Persistence | Dexie.js (IndexedDB) + `localStorage` |
+| Media & Audio | `ffmpeg-static`, `node-edge-tts`, ASS Subtitles |
+| Optional Cloud Sync | Supabase Postgres & Storage (`@supabase/supabase-js`) |
+| AI Gateway | OpenAI-compatible `/v1/chat/completions`, `/v1/images/generations`, `/v1/videos/generations` |
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- **Node.js** 20+ (22 LTS recommended)
+- **npm** 10+
+
+### Installation
+
 ```bash
-cd magictool-ai
+git clone https://github.com/gianguyen318206-stack/magictool-ai-studio.git
+cd magictool-ai-studio
 npm install
+```
+
+Copy the environment template (optional — the app runs in fallback mode even if variables are omitted):
+
+```bash
+cp .env.example .env.local
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
-Trình duyệt sẽ mở tại: **[http://localhost:3000](http://localhost:3000)**
 
-### 2. Kiểm tra lỗi & Build Production
-```bash
-# Kiểm tra TypeScript
-npx tsc --noEmit
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-# Biên dịch sản phẩm
-npm run build
+---
 
-# Chạy bản production
-npm run start
+## Environment Variables
+
+All environment variables are optional. Configure them in `.env.local` (or in your hosting provider such as Vercel) to connect external services:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `AI_GATEWAY_BASE_URL` | `""` | Base URL of an OpenAI-compatible gateway (supports `OPENAI_BASE_URL` or `NINEROUTER_URL` as aliases). |
+| `AI_GATEWAY_API_KEY` | `""` | Bearer API key for the gateway (supports `OPENAI_API_KEY` or `NINEROUTER_API_KEY` as aliases). |
+| `AI_CHAT_MODEL` | `gpt-4o-mini` | Chat model used for prompt translation and Support Magic. |
+| `AI_IMAGE_MODEL` | `gpt-image-1` | Image model requested from `/v1/images/generations`. |
+| `AI_VIDEO_MODEL` | `sora-2` | Video model requested from `/v1/videos/generations`. |
+| `NEXT_PUBLIC_SUPABASE_URL` | `""` | Optional Supabase project URL for cloud persistence. |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `""` | Optional Supabase publishable/anon key. |
+| `NEXT_PUBLIC_SUPABASE_MEDIA_BUCKET` | `magictool-media` | Supabase Storage bucket name for generated images and MP4 videos. |
+| `FFMPEG_PATH` | `""` | Optional custom path to an `ffmpeg` binary (defaults to `ffmpeg-static` or `PATH`). |
+
+---
+
+## Optional Supabase Setup
+
+When `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are set, `lib/supabase.ts` syncs projects, creations, jobs, and rendered media to Supabase:
+
+- Storage bucket: `magictool-media` (public read recommended for direct playback)
+- Tables:
+  - `magictool_projects` (`id`, `name`, `description`, `created_at`, `updated_at`)
+  - `magictool_creations` (`id`, `job_id`, `kind`, `title`, `prompt`, `project_id`, `preview_kind`, `asset_url`, `saved_file_path`, `is_demo`, `settings`, `created_at`)
+  - `magictool_jobs` (`id`, `kind`, `mode`, `status`, `prompt`, `settings`, `project_id`, `reference_image_url`, `progress`, `error_message`, `result_asset_url`, `saved_file_path`, `created_at`, `updated_at`)
+
+If Supabase is not configured, MagicTool AI Studio automatically operates purely on local IndexedDB (`MagicToolAIDatabase`).
+
+---
+
+## Project Structure
+
+```text
+app/
+├── api/
+│   ├── generate/image/route.ts    # Prompt translation & AI image generation
+│   ├── generate/video/route.ts    # AI video / FFmpeg motion + Edge TTS + ASS muxing
+│   ├── router/status/route.ts     # Gateway & storage health endpoint
+│   └── support-magic/route.ts     # Prompt engineering & chat copilot API
+├── app/                           # Authenticated/workspace studio routes
+│   ├── creations/                 # Media gallery & filter view
+│   ├── image/                     # Image Studio
+│   ├── projects/                  # Campaign & project management
+│   ├── settings/                  # Gateway status, model defaults & JSON backup
+│   ├── support-magic/             # Fullscreen AI prompt director
+│   └── video/                     # Video Motion Studio
+└── page.tsx                       # Public landing page
+components/                        # Studio shell, navigation & Support Magic drawer
+features/generation/               # GenerationProvider contract & client orchestrator
+lib/
+├── constants.ts                   # Aspect ratios, styles, motion presets, TTS voices
+├── db/index.ts                    # Dexie IndexedDB schema & optional cloud sync hooks
+├── router-config.ts               # Gateway client, FFmpeg renderer & media storage helpers
+├── supabase.ts                    # Optional Supabase Postgres & Storage integration
+└── tts-service.ts                 # Edge Neural TTS & ASS subtitle composer
+types/                             # Shared TypeScript interfaces
 ```
 
 ---
 
-## 🗺️ Cấu Trúc Các Trang (Sitemap)
+## Scripts
 
-| Tuyến đường (Route) | Chức năng |
-| :--- | :--- |
-| `/` | **Landing Page:** Giới thiệu sản phẩm, tuyên ngôn và 2 nút CTA vào app. |
-| `/app` | **Dashboard:** Tổng quan thống kê, sản phẩm gần đây, trạng thái tác vụ. |
-| `/app/image` | **Image Studio:** Tạo ảnh từ prompt, tỉ lệ (1:1, 16:9, 9:16...), style presets, nút chuyển sang Video Studio. |
-| `/app/video` | **Video Studio:** Chế độ `Văn bản ➔ Video` và `Hình ảnh ➔ Video`, quỹ đạo camera (Dolly, Pan, Drone). |
-| `/app/creations` | **Bộ Sưu Tập:** Thư viện toàn bộ ảnh/video, tìm kiếm theo prompt, bộ lọc theo loại & dự án. |
-| `/app/projects` | **Quản Lý Dự Án:** Tạo mới, chỉnh sửa, xóa dự án (tự động unlink media an toàn). |
-| `/app/projects/[id]` | **Chi Tiết Dự Án:** Xem toàn bộ media thuộc dự án và tạo nhanh ảnh/video mới cho dự án. |
-| `/app/settings` | **Cài Đặt:** Đổi tên hiển thị, chuyển đổi Dark/Light mode, bật/tắt Reduced Motion, reset dữ liệu demo. |
+```bash
+npm run dev        # Start local Next.js dev server
+npm run typecheck  # Run TypeScript type checking (tsc --noEmit)
+npm run lint       # Run ESLint
+npm run build      # Build production bundle
+npm run start      # Start production server
+```
 
 ---
 
-## 🔌 Hướng Dẫn Tích Hợp AI Thật (Future AI Integration)
+## Contributing & Security
 
-Trong tương lai khi bạn muốn kết nối với API tạo ảnh (Gemini Imagen, Flux, Midjourney) hoặc video (Veo, Kling, Runway, Luma):
+Contributions, bug reports, and feature ideas are welcome! Please read:
+- [Contributing Guide](./CONTRIBUTING.md)
+- [Security Policy](./SECURITY.md)
 
-1. Mở thư mục `features/generation/`.
-2. Tạo file `real-provider.ts` triển khai interface `GenerationProvider` từ `types/index.ts`:
-   ```typescript
-   import { GenerationProvider, GenerationRequest, GenerationJob } from '@/types';
+## License
 
-   export class RealAIProvider implements GenerationProvider {
-     async createImageJob(request: GenerationRequest): Promise<GenerationJob> {
-       // Gọi endpoint API của bạn (ví dụ Google Gemini API, Replicate hoặc backend server)
-     }
-     async createVideoJob(request: GenerationRequest): Promise<GenerationJob> {
-       // Gọi endpoint Video API
-     }
-     // ...
-   }
-   ```
-3. Trong các trang Studio, chỉ cần thay instance `mockGenerationProvider` bằng `realAIProvider`. Toàn bộ giao diện, form validate và bộ sưu tập sẽ hoạt động tự động mà không cần sửa đổi!
-
----
-
-## ☁️ Triển Khai Lên Vercel
-
-Dự án hoàn toàn tương thích với **Vercel** chỉ với 1 cú click:
-1. Đẩy mã nguồn lên kho lưu trữ **GitHub**.
-2. Đăng nhập vào [Vercel](https://vercel.com) và chọn **Add New Project**.
-3. Chọn repo `magictool-ai`, giữ nguyên cấu hình mặc định (Next.js) và nhấn **Deploy**.
+Licensed under the [MIT License](./LICENSE).

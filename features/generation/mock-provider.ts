@@ -8,7 +8,7 @@ import { db } from '@/lib/db';
 import { generateUUID } from '@/lib/utils';
 import { DEMO_SAMPLE_IMAGES, DEMO_SAMPLE_VIDEOS } from '@/lib/constants';
 
-class MuseGenerationProvider implements GenerationProvider {
+class StudioGenerationProvider implements GenerationProvider {
   private activeJobs = new Map<string, { canceled: boolean }>();
 
   async createImageJob(
@@ -56,7 +56,7 @@ class MuseGenerationProvider implements GenerationProvider {
       jobId: job.id,
       status: 'processing',
       progress: 20,
-      message: 'Đang gửi yêu cầu tới Muse AI (1 Tỷ Token) qua 9Router...',
+      message: 'Đang gửi yêu cầu tạo ảnh tới AI Studio...',
     });
 
     const progressTimer = setInterval(async () => {
@@ -66,7 +66,7 @@ class MuseGenerationProvider implements GenerationProvider {
           jobId: job.id,
           status: 'processing',
           progress: job.progress,
-          message: 'Muse AI đang kết xuất hình ảnh chất lượng cao...',
+          message: 'AI Studio đang kết xuất hình ảnh chất lượng cao...',
         });
       }
     }, 1800);
@@ -115,7 +115,7 @@ class MuseGenerationProvider implements GenerationProvider {
           jobId: job.id,
           status: 'completed',
           progress: 100,
-          message: 'Đã tạo ảnh thành công bằng Muse AI!',
+          message: 'Đã tạo ảnh thành công!',
         });
       } else {
         // Fallback so the user still gets a visual preview if upstream is rate-limited
@@ -151,7 +151,7 @@ class MuseGenerationProvider implements GenerationProvider {
             : 'Hoàn tất!',
         });
       }
-    } catch (err: any) {
+    } catch {
       clearInterval(progressTimer);
       const demoAsset = DEMO_SAMPLE_IMAGES[0];
       job.progress = 100;
@@ -231,7 +231,7 @@ class MuseGenerationProvider implements GenerationProvider {
       jobId: job.id,
       status: 'processing',
       progress: 15,
-      message: 'Đang gửi kịch bản tới Muse Video (1 Tỷ Token) qua 9Router...',
+      message: 'Đang gửi kịch bản tới Video Motion Engine...',
     });
 
     const progressTimer = setInterval(async () => {
@@ -241,7 +241,7 @@ class MuseGenerationProvider implements GenerationProvider {
           jobId: job.id,
           status: 'processing',
           progress: job.progress,
-          message: 'Muse AI đang render chuyển động video (10 - 45 giây)...',
+          message: 'Video Engine đang kết xuất chuyển động MP4 (10 - 45 giây)...',
         });
       }
     }, 2500);
@@ -296,7 +296,7 @@ class MuseGenerationProvider implements GenerationProvider {
           jobId: job.id,
           status: 'completed',
           progress: 100,
-          message: 'Đã tạo video thành công bằng Muse AI!',
+          message: 'Đã tạo video thành công!',
         });
       } else {
         job.progress = 100;
@@ -383,4 +383,4 @@ class MuseGenerationProvider implements GenerationProvider {
   }
 }
 
-export const mockGenerationProvider = new MuseGenerationProvider();
+export const mockGenerationProvider = new StudioGenerationProvider();

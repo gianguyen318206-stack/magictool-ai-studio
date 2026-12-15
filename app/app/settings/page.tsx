@@ -19,14 +19,16 @@ export default function SettingsPage() {
   const { supportMagicModel, setSupportMagicModel } = useTheme();
   const [routerInfo, setRouterInfo] = useState<{
     online: boolean;
-    museConnected: boolean;
+    gatewayConfigured: boolean;
+    supabaseConfigured: boolean;
+    mode: string;
     routerUrl: string;
-    connectionName?: string;
   }>({
     online: true,
-    museConnected: true,
-    routerUrl: 'http://localhost:20128',
-    connectionName: 'Muse Web (1.000.000.000 Token)',
+    gatewayConfigured: false,
+    supabaseConfigured: false,
+    mode: 'Cloud Fallback + Local FFmpeg',
+    routerUrl: 'Built-in Fallback Mode',
   });
   const [checking, setChecking] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -47,9 +49,10 @@ export default function SettingsPage() {
       const data = await res.json();
       setRouterInfo({
         online: Boolean(data.online),
-        museConnected: Boolean(data.museConnected),
-        routerUrl: data.routerUrl || 'http://localhost:20128',
-        connectionName: data.museAccount || 'Muse AI (Quỹ 1 Tỷ Token)',
+        gatewayConfigured: Boolean(data.gatewayConfigured),
+        supabaseConfigured: Boolean(data.supabaseConfigured),
+        mode: data.mode || 'Cloud Fallback + Local FFmpeg',
+        routerUrl: data.routerUrl || 'Built-in Fallback Mode',
       });
     } catch {
       // keep default
@@ -90,7 +93,7 @@ export default function SettingsPage() {
         </div>
       )}
 
-      {/* Muse AI 1B Token + 9Router Connection Card */}
+      {/* AI Gateway & Storage Status Card */}
       <div className="bg-white rounded-3xl border border-[#E2E6F4] p-6 shadow-sm space-y-5">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-3.5">
@@ -99,11 +102,10 @@ export default function SettingsPage() {
             </div>
             <div>
               <h2 className="text-base font-extrabold text-[#181D30]">
-                Kết nối Tài khoản Muse AI (1.000.000.000 Token) & 9Router
+                Trạng thái AI Gateway &amp; Lưu trữ Hệ thống
               </h2>
               <p className="text-xs text-[#646B89]">
-                Tất cả yêu cầu tạo Ảnh, Video và Chatbot Support Magic được định tuyến qua cổng cục
-                bộ.
+                Cấu hình qua biến môi trường (.env.local) với chế độ dự phòng không cần khóa API.
               </p>
             </div>
           </div>
@@ -123,34 +125,44 @@ export default function SettingsPage() {
           <div className="p-4 rounded-2xl bg-[#F8F9FE] border border-[#E2E6F4]">
             <div className="flex items-center gap-2 text-xs text-[#646B89] mb-1">
               <Server className="w-3.5 h-3.5 text-[#6C47FF]" />
-              <span>Cổng 9Router Local</span>
+              <span>AI Gateway Endpoint</span>
             </div>
-            <div className="text-sm font-extrabold text-[#181D30]">{routerInfo.routerUrl}</div>
+            <div className="text-sm font-extrabold text-[#181D30] truncate">
+              {routerInfo.routerUrl}
+            </div>
             <div className="text-[11px] font-semibold text-emerald-600 mt-1">
-              {routerInfo.online ? '● Đang hoạt động (Online)' : '○ Đang chờ phản hồi'}
+              {routerInfo.online ? '● Sẵn sàng (Active)' : '○ Đang dùng chế độ dự phòng'}
             </div>
           </div>
 
           <div className="p-4 rounded-2xl bg-[#F8F9FE] border border-[#E2E6F4]">
             <div className="flex items-center gap-2 text-xs text-[#646B89] mb-1">
               <Crown className="w-3.5 h-3.5 text-amber-500" />
-              <span>Phiên Web Muse AI</span>
+              <span>Chế độ kết xuất AI</span>
             </div>
-            <div className="text-sm font-extrabold text-[#181D30]">muse-web (Active)</div>
+            <div className="text-sm font-extrabold text-[#181D30] truncate">{routerInfo.mode}</div>
             <div className="text-[11px] font-semibold text-[#6C47FF] mt-1">
-              Còn 1.000.000.000 Token (Không hết hạn)
+              {routerInfo.gatewayConfigured
+                ? 'Đã cấu hình AI_GATEWAY_BASE_URL'
+                : 'Chế độ mở không cần API key'}
             </div>
           </div>
 
           <div className="p-4 rounded-2xl bg-[#F8F9FE] border border-[#E2E6F4]">
             <div className="flex items-center gap-2 text-xs text-[#646B89] mb-1">
               <HardDrive className="w-3.5 h-3.5 text-cyan-600" />
-              <span>Thư mục xuất file tự động</span>
+              <span>Đồng bộ dữ liệu &amp; Media</span>
             </div>
             <div className="text-xs font-mono font-bold text-[#181D30] truncate">
-              D:\Tool tạo video\outputs
+              {routerInfo.supabaseConfigured
+                ? 'IndexedDB + Supabase Cloud'
+                : 'IndexedDB (Offline-First)'}
             </div>
-            <div className="text-[11px] text-[#646B89] mt-1">Lưu trực tiếp file .png & .mp4</div>
+            <div className="text-[11px] text-[#646B89] mt-1">
+              {routerInfo.supabaseConfigured
+                ? 'Đồng bộ dự án và tệp lên đám mây'
+                : 'Lưu an toàn cục bộ trên trình duyệt'}
+            </div>
           </div>
         </div>
       </div>

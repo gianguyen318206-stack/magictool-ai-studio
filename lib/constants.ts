@@ -72,7 +72,12 @@ export const VOICE_OPTIONS = [
   { id: 'en-US-GuyNeural', name: 'Guy (Nam tiếng Anh)', desc: 'Mạnh mẽ, kênh tin tức quốc tế' },
 ];
 
-export const SUBTITLE_STYLES = [
+export const SUBTITLE_STYLES: {
+  id: 'tiktok-yellow' | 'modern-white' | 'neon-cyan';
+  label: string;
+  color: string;
+  outline: string;
+}[] = [
   { id: 'tiktok-yellow', label: 'Vàng viền đen (TikTok Viral)', color: '#FFFF00', outline: '#000000' },
   { id: 'modern-white', label: 'Trắng viền đen (Hiện đại)', color: '#FFFFFF', outline: '#000000' },
   { id: 'neon-cyan', label: 'Xanh Neon (Công nghệ / Sci-Fi)', color: '#00FFFF', outline: '#000000' },
@@ -86,11 +91,10 @@ export const BG_MUSIC_OPTIONS = [
 ];
 
 export const SUPPORT_MAGIC_MODELS = [
-  { id: 'ag/gemini-4-argon', name: 'Gemini 4 Argon (Siêu cấp - 9Router)', badge: 'Khuyên dùng' },
-  { id: 'oc/muse-spark-1.3-contributor-free', name: 'Muse Spark 1.3 (Meta AI)', badge: 'Nhanh' },
-  { id: 'muse-web/muse-chat', name: 'Muse AI Chat (Quỹ 1 Tỷ Token)', badge: '1B Token' },
-  { id: 'ag/claude-opus-5-5', name: 'Claude Opus 5.5 (9Router)', badge: 'Pro' },
-  { id: 'ag/claude-sonnet-5-5', name: 'Claude Sonnet 5.5 (9Router)', badge: 'Pro' },
+  { id: 'gpt-4o-mini', name: 'GPT-4o Mini (OpenAI-Compatible)', badge: 'Mặc định' },
+  { id: 'gpt-4.1', name: 'GPT-4.1 (High Reasoning)', badge: 'Pro' },
+  { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash (Fast)', badge: 'Nhanh' },
+  { id: 'claude-sonnet-4', name: 'Claude Sonnet 4 (Creative)', badge: 'Pro' },
 ];
 
 export const DEMO_SAMPLE_IMAGES = [

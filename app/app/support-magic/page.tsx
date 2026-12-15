@@ -9,7 +9,6 @@ import {
   Send,
   Sparkles,
   Image as ImageIcon,
-  Video,
   Copy,
   Check,
   Loader2,
@@ -49,7 +48,7 @@ const PROMPT_TEMPLATES = [
     title: 'Tối ưu Góc Máy & Ánh Sáng',
     category: 'Đạo diễn AI',
     prompt:
-      'Gợi ý cho tôi 5 công thức kết hợp Góc máy (Camera Angle) và Ánh sáng (Lighting) để tạo video bằng Muse AI trông chân thực như phim chiếu rạp.',
+      'Gợi ý cho tôi 5 công thức kết hợp Góc máy (Camera Angle) và Ánh sáng (Lighting) để tạo video AI trông chân thực như phim chiếu rạp.',
   },
 ];
 
@@ -64,12 +63,13 @@ export default function SupportMagicPage() {
       id: 'init',
       role: 'assistant',
       content:
-        'Chào mừng bạn đến với phòng đạo diễn **Support Magic** 🪄!\n\nMình đang được kết nối trực tiếp với **9Router** (chạy các model khủng như **Gemini 4 Argon, Claude Opus 5.5, Muse Spark 1.3**).\n\nBạn chỉ cần nói ý tưởng bằng tiếng Việt, mình sẽ thiết kế **Prompt tạo Ảnh** và **Prompt tạo Video** chuẩn điện ảnh để bạn đẩy sang **Muse AI (1 Tỷ Token)** chỉ với 1 cú nhấp chuột!',
+        'Chào mừng bạn đến với phòng đạo diễn **Support Magic** 🪄!\n\nMình kết nối với cổng **AI Gateway** tương thích chuẩn OpenAI để hỗ trợ viết kịch bản và câu lệnh.\n\nBạn chỉ cần nói ý tưởng, mình sẽ thiết kế **Prompt tạo Ảnh** và **Prompt tạo Video** chuẩn điện ảnh để bạn đẩy sang Studio chỉ với 1 cú nhấp chuột!',
       modelUsed: supportMagicModel,
     },
   ]);
 
   const endRef = useRef<HTMLDivElement>(null);
+  const msgCounterRef = useRef(0);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -79,8 +79,9 @@ export default function SupportMagicPage() {
     const content = (textOverride ?? input).trim();
     if (!content || loading) return;
 
+    msgCounterRef.current += 1;
     const userMsg: ChatMessage = {
-      id: Date.now().toString(),
+      id: `user-${msgCounterRef.current}`,
       role: 'user',
       content,
     };
@@ -101,22 +102,24 @@ export default function SupportMagicPage() {
         }),
       });
       const data = await res.json();
+      msgCounterRef.current += 1;
       setMessages((prev) => [
         ...prev,
         {
-          id: (Date.now() + 1).toString(),
+          id: `assistant-${msgCounterRef.current}`,
           role: 'assistant',
           content: data?.reply || 'Đã xử lý xong!',
           modelUsed: data?.modelUsed || supportMagicModel,
         },
       ]);
     } catch {
+      msgCounterRef.current += 1;
       setMessages((prev) => [
         ...prev,
         {
-          id: (Date.now() + 1).toString(),
+          id: `error-${msgCounterRef.current}`,
           role: 'assistant',
-          content: 'Không thể kết nối tới 9Router lúc này. Hãy kiểm tra cổng 20128 nhé!',
+          content: 'Không thể kết nối tới AI Gateway lúc này. Vui lòng thử lại nhé!',
         },
       ]);
     } finally {
@@ -161,10 +164,10 @@ export default function SupportMagicPage() {
           <label className="text-xs font-bold text-[#181D30] flex items-center justify-between">
             <span className="flex items-center gap-1.5">
               <Cpu className="w-4 h-4 text-[#6D35D5]" />
-              <span>Model AI Đạo Diễn (9Router)</span>
+              <span>Model AI Đạo Diễn</span>
             </span>
             <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">
-              Đã kết nối
+              Sẵn sàng
             </span>
           </label>
           <select
@@ -179,7 +182,7 @@ export default function SupportMagicPage() {
             ))}
           </select>
           <p className="text-[11px] text-[#64708D]">
-            Tất cả model đều gọi trực tiếp qua trạm trung chuyển <code>9Router (localhost:20128)</code> trên máy của bạn.
+            Gọi qua <code>AI_GATEWAY_BASE_URL</code> (nếu đã cấu hình) hoặc Cloud Fallback mặc định.
           </p>
         </div>
 
@@ -216,7 +219,7 @@ export default function SupportMagicPage() {
         <div className="p-4 rounded-2xl bg-gradient-to-br from-[#F3EFFE] to-[#EEF2FF] border border-purple-200 space-y-1.5">
           <div className="text-xs font-bold text-[#4F46E5] flex items-center gap-1.5">
             <Camera className="w-4 h-4" />
-            <span>Mẹo kết hợp Muse AI 1 Tỷ Token</span>
+            <span>Mẹo kết hợp Studio 1-Click</span>
           </div>
           <p className="text-[11px] text-[#434C68] leading-relaxed">
             Sau khi <strong>Support Magic</strong> trả về câu lệnh, bạn chỉ cần nhấn nút{' '}
@@ -317,7 +320,7 @@ export default function SupportMagicPage() {
           {loading && (
             <div className="flex items-center gap-2.5 text-xs font-semibold text-[#6D35D5] bg-white px-4 py-3 rounded-2xl border border-[#E2E6F4] w-fit shadow-xs">
               <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Support Magic ({supportMagicModel}) đang biênạn câu lệnh...</span>
+              <span>Support Magic ({supportMagicModel}) đang biên soạn câu lệnh...</span>
             </div>
           )}
           <div ref={endRef} />

@@ -8,7 +8,6 @@ import {
   Wand2,
   X,
   Send,
-  Sparkles,
   Image as ImageIcon,
   Video,
   Loader2,
@@ -36,8 +35,8 @@ export function SupportMagicWidget() {
       id: 'welcome',
       role: 'assistant',
       content:
-        'Xin chào! Mình là **Support Magic** 🪄 (chạy trên **Gemini 4 Argon** qua 9Router).\n\nBạn muốn mình viết **Prompt tạo Ảnh 4K**, **Kịch bản Video điện ảnh**, hay tư vấn góc quay cho Muse AI hôm nay?',
-      modelUsed: 'ag/gemini-4-argon',
+        'Xin chào! Mình là **Support Magic** 🪄 — trợ lý đạo diễn AI của MagicTool Studio.\n\nBạn muốn mình viết **Prompt tạo Ảnh**, **Kịch bản Video điện ảnh**, hay tư vấn góc quay hôm nay?',
+      modelUsed: 'gpt-4o-mini',
     },
   ]);
 
@@ -90,7 +89,7 @@ export function SupportMagicWidget() {
         {
           id: (Date.now() + 1).toString(),
           role: 'assistant',
-          content: 'Có lỗi kết nối tạm thời tới 9Router. Vui lòng thử lại nhé!',
+          content: 'Có lỗi kết nối tạm thời tới AI Gateway. Vui lòng thử lại nhé!',
         },
       ]);
     } finally {
@@ -140,7 +139,7 @@ export function SupportMagicWidget() {
           </div>
           <div className="text-left leading-tight">
             <div className="text-xs font-extrabold">Support Magic 🪄</div>
-            <div className="text-[10px] text-purple-100 font-medium">Gemini 4 Argon • 9Router</div>
+            <div className="text-[10px] text-purple-100 font-medium">AI Prompt Copilot</div>
           </div>
         </button>
       )}

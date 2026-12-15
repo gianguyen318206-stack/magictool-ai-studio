@@ -83,28 +83,6 @@ export default function ImageStudioPage() {
     setTimeout(() => setToastMsg(null), 3500);
   };
 
-  useEffect(() => {
-    loadInitialData();
-
-    const prefill = sessionStorage.getItem('magictool_prefill_image_prompt');
-    if (prefill) {
-      setPrompt(prefill);
-      sessionStorage.removeItem('magictool_prefill_image_prompt');
-      showToast('Đã nạp câu lệnh từ Support Magic AI!');
-    }
-
-    const handlePrefillEvent = (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      if (detail?.type === 'image' && detail?.prompt) {
-        setPrompt(detail.prompt);
-        showToast('Đã nạp câu lệnh từ Support Magic AI!');
-      }
-    };
-
-    window.addEventListener('magictool:prefill-prompt', handlePrefillEvent);
-    return () => window.removeEventListener('magictool:prefill-prompt', handlePrefillEvent);
-  }, []);
-
   async function loadInitialData() {
     try {
       await syncCloudToLocal();
@@ -132,6 +110,33 @@ export default function ImageStudioPage() {
       console.error('Failed to load initial image studio data:', err);
     }
   }
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void loadInitialData();
+
+      const prefill = sessionStorage.getItem('magictool_prefill_image_prompt');
+      if (prefill) {
+        setPrompt(prefill);
+        sessionStorage.removeItem('magictool_prefill_image_prompt');
+        showToast('Đã nạp câu lệnh từ Support Magic AI!');
+      }
+    }, 0);
+
+    const handlePrefillEvent = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail?.type === 'image' && detail?.prompt) {
+        setPrompt(detail.prompt);
+        showToast('Đã nạp câu lệnh từ Support Magic AI!');
+      }
+    };
+
+    window.addEventListener('magictool:prefill-prompt', handlePrefillEvent);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('magictool:prefill-prompt', handlePrefillEvent);
+    };
+  }, []);
 
   async function handleSupportMagicEnhance() {
     if (isEnhancing) return;
@@ -177,7 +182,7 @@ export default function ImageStudioPage() {
             ratio,
             imageStyle: style,
             negativePrompt: negativePrompt.trim() || undefined,
-            model: 'muse-web/muse-image',
+            model: 'default-image',
           },
         },
         (event: ProgressEvent) => {
@@ -536,7 +541,7 @@ export default function ImageStudioPage() {
                       Engine tạo ảnh
                     </label>
                     <div className="px-2.5 py-2 rounded-xl border border-[#DCE1F4] bg-[#F5F2FF] text-xs font-semibold text-[#6C47FF] truncate">
-                      Muse AI + Flux HD
+                      AI Gateway / Flux HD
                     </div>
                   </div>
                 </div>
@@ -590,7 +595,7 @@ export default function ImageStudioPage() {
               </span>
               <span className="text-[#CBD2EC]">|</span>
               <span>
-                Chi phí: <strong className="text-[#6C47FF]">2 Credit</strong> (Quỹ 1 Tỷ Token)
+                Chế độ: <strong className="text-[#6C47FF]">AI Image Studio</strong>
               </span>
             </div>
           </div>
@@ -739,7 +744,7 @@ export default function ImageStudioPage() {
                       Thông số Hình ảnh & Nguồn AI
                     </h3>
                     <p className="text-xs text-[#646B89]">
-                      Kết xuất trực tiếp qua cổng AI Studio • Muse AI (Quỹ 1.000.000.000 Token)
+                      Kết xuất trực tiếp qua cổng AI Studio • Gateway &amp; Cloud Engine
                     </p>
                   </div>
                 </div>
@@ -747,10 +752,10 @@ export default function ImageStudioPage() {
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div className="p-3.5 rounded-2xl bg-white border border-[#E2E6F4]">
                     <span className="text-[#8E95B2] block mb-1">Engine xử lý</span>
-                    <strong className="text-[#181D30]">Muse AI Image / Flux HD</strong>
+                    <strong className="text-[#181D30]">AI Gateway / Flux HD</strong>
                   </div>
                   <div className="p-3.5 rounded-2xl bg-white border border-[#E2E6F4]">
-                    <span className="text-[#8E95B2] block mb-1">Tỷ lệ & Phong cách</span>
+                    <span className="text-[#8E95B2] block mb-1">Tỷ lệ &amp; Phong cách</span>
                     <strong className="text-[#181D30]">
                       {selectedPreview.ratio} • {activeStyleLabel}
                     </strong>
@@ -765,7 +770,7 @@ export default function ImageStudioPage() {
                     <span className="text-[#8E95B2] block mb-1">Đường dẫn lưu trữ tự động</span>
                     <code className="text-[#6C47FF] font-mono text-[11px]">
                       {selectedPreview.savedFilePath ||
-                        'D:\\Tool tạo video\\outputs\\muse-image-output.png'}
+                        '/outputs/studio-image-output.jpg'}
                     </code>
                   </div>
                 </div>
@@ -776,7 +781,7 @@ export default function ImageStudioPage() {
                   <FolderOpen className="w-4 h-4 text-[#6C47FF]" />
                   Tự động đồng bộ vào Kho Sáng Tạo
                 </span>
-                <span className="font-semibold text-emerald-600">● Đã kết nối 1 Tỷ Token</span>
+                <span className="font-semibold text-emerald-600">● Sẵn sàng kết xuất</span>
               </div>
             </div>
           )}

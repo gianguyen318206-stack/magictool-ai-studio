@@ -1,25 +1,29 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Project, Creation, GenerationJob } from '@/types';
 
-export const SUPABASE_URL =
-  process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://qkdetxhoxmuhesyguvqb.supabase.co';
+export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 
 export const SUPABASE_ANON_KEY =
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFrZGV0eGhveG11aGVzeWd1dnFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA0MTE3NDksImV4cCI6MjEwNTk4Nzc0OX0.0Dw8t8oCjhMY-IPoTEBPaujTRJpVl1i_X0kXdCxfvic';
+  '';
 
-export const MEDIA_BUCKET = 'magictool-media';
+export const MEDIA_BUCKET =
+  process.env.NEXT_PUBLIC_SUPABASE_MEDIA_BUCKET || 'magictool-media';
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth: {
-    persistSession: false,
-  },
-});
+export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+export const supabase: SupabaseClient | null = isSupabaseConfigured
+  ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: false,
+      },
+    })
+  : null;
 
 /**
  * Upload a media Buffer (image/jpeg, image/png, video/mp4) to Supabase Storage
- * and return its public HTTPS URL.
+ * and return its public HTTPS URL when Supabase is configured.
  */
 export async function uploadMediaBufferToSupabase(
   buf: Buffer,
@@ -27,6 +31,7 @@ export async function uploadMediaBufferToSupabase(
   filename: string,
   contentType: string
 ): Promise<string | null> {
+  if (!supabase) return null;
   try {
     const storagePath = `${folder}/${filename}`;
     const { error } = await supabase.storage.from(MEDIA_BUCKET).upload(storagePath, buf, {
@@ -47,7 +52,31 @@ export async function uploadMediaBufferToSupabase(
   }
 }
 
+interface SupabaseProjectRow {
+  id: string;
+  name: string;
+  description: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+interface SupabaseCreationRow {
+  id: string;
+  job_id: string;
+  kind: 'image' | 'video';
+  title: string;
+  prompt: string;
+  project_id: string | null;
+  preview_kind: Creation['previewKind'] | null;
+  asset_url: string | null;
+  saved_file_path: string | null;
+  is_demo: boolean | null;
+  created_at: string;
+  settings: Creation['settings'] | null;
+}
+
 export async function fetchProjectsFromCloud(): Promise<Project[]> {
+  if (!supabase) return [];
   try {
     const { data, error } = await supabase
       .from('magictool_projects')
@@ -56,7 +85,7 @@ export async function fetchProjectsFromCloud(): Promise<Project[]> {
 
     if (error || !data) return [];
 
-    return data.map((row: any) => ({
+    return (data as SupabaseProjectRow[]).map((row) => ({
       id: row.id,
       name: row.name,
       description: row.description || undefined,
@@ -69,6 +98,7 @@ export async function fetchProjectsFromCloud(): Promise<Project[]> {
 }
 
 export async function upsertProjectToCloud(project: Project): Promise<void> {
+  if (!supabase) return;
   try {
     await supabase.from('magictool_projects').upsert({
       id: project.id,
@@ -81,12 +111,14 @@ export async function upsertProjectToCloud(project: Project): Promise<void> {
 }
 
 export async function deleteProjectFromCloud(id: string): Promise<void> {
+  if (!supabase) return;
   try {
     await supabase.from('magictool_projects').delete().eq('id', id);
   } catch {}
 }
 
 export async function fetchCreationsFromCloud(): Promise<Creation[]> {
+  if (!supabase) return [];
   try {
     const { data, error } = await supabase
       .from('magictool_creations')
@@ -96,7 +128,7 @@ export async function fetchCreationsFromCloud(): Promise<Creation[]> {
 
     if (error || !data) return [];
 
-    return data.map((row: any) => ({
+    return (data as SupabaseCreationRow[]).map((row) => ({
       id: row.id,
       jobId: row.job_id,
       kind: row.kind,
@@ -116,6 +148,7 @@ export async function fetchCreationsFromCloud(): Promise<Creation[]> {
 }
 
 export async function upsertCreationToCloud(creation: Creation): Promise<void> {
+  if (!supabase) return;
   try {
     await supabase.from('magictool_creations').upsert({
       id: creation.id,
@@ -135,12 +168,14 @@ export async function upsertCreationToCloud(creation: Creation): Promise<void> {
 }
 
 export async function deleteCreationFromCloud(id: string): Promise<void> {
+  if (!supabase) return;
   try {
     await supabase.from('magictool_creations').delete().eq('id', id);
   } catch {}
 }
 
 export async function upsertJobToCloud(job: GenerationJob): Promise<void> {
+  if (!supabase) return;
   try {
     await supabase.from('magictool_jobs').upsert({
       id: job.id,

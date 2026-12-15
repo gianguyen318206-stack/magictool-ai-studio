@@ -114,16 +114,16 @@ export function Sidebar() {
                 }`}
               >
                 <Settings className="w-3.5 h-3.5" />
-                <span>Cài đặt & 9Router</span>
+                <span>Cài đặt &amp; API</span>
               </Link>
             </div>
           )}
         </nav>
       </div>
 
-      {/* Bottom Pro / 1B Token Card & User Profile */}
+      {/* Bottom Studio Features Card & User Profile */}
       <div className="px-3.5 pb-4 space-y-3">
-        {/* Glowing Pro / 1B Token Card */}
+        {/* Studio Feature Summary Card */}
         <div className="relative rounded-2xl p-4 overflow-hidden bg-gradient-to-b from-[#33277A] via-[#281F63] to-[#1D164B] border border-purple-400/30 shadow-xl">
           <div className="absolute -top-8 left-1/2 -translate-x-1/2 w-24 h-24 rounded-full bg-cyan-400/20 blur-xl pointer-events-none" />
 
@@ -131,21 +131,21 @@ export function Sidebar() {
             <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-400 to-indigo-400 flex items-center justify-center shadow-md shadow-cyan-400/30 mb-1.5">
               <Crown className="w-5 h-5 text-white" />
             </div>
-            <h4 className="font-bold text-[13px] text-white">Muse AI + 9Router</h4>
+            <h4 className="font-bold text-[13px] text-white">AI Studio + FFmpeg</h4>
           </div>
 
           <ul className="space-y-1.5 text-[11px] text-[#D5DAFA] mb-3">
             <li className="flex items-center gap-1.5">
               <Check className="w-3.5 h-3.5 text-cyan-300 flex-shrink-0" />
-              <span>Quỹ 1.000.000.000 Token</span>
+              <span>OpenAI-Compatible Gateway</span>
             </li>
             <li className="flex items-center gap-1.5">
               <Check className="w-3.5 h-3.5 text-cyan-300 flex-shrink-0" />
-              <span>Chất lượng cao (4K AI)</span>
+              <span>Kết xuất Ảnh &amp; Video MP4</span>
             </li>
             <li className="flex items-center gap-1.5">
               <Check className="w-3.5 h-3.5 text-cyan-300 flex-shrink-0" />
-              <span>Support Magic (4 Argon)</span>
+              <span>Support Magic Prompt Copilot</span>
             </li>
           </ul>
 
@@ -169,7 +169,7 @@ export function Sidebar() {
                 {displayName || 'Nhà Sáng Tạo'}
               </div>
               <div className="text-[10px] text-purple-300 font-medium">
-                Gói 1 Tỷ Token
+                Open-Source Edition
               </div>
             </div>
           </div>

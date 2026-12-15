@@ -10,13 +10,36 @@ export const IS_CLOUD_RUNTIME = Boolean(
   process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
 );
 
-export const ROUTER_BASE_URL =
+export const AI_GATEWAY_BASE_URL = (
+  process.env.AI_GATEWAY_BASE_URL ||
+  process.env.OPENAI_BASE_URL ||
   process.env.NINEROUTER_URL ||
-  (IS_CLOUD_RUNTIME
-    ? 'https://r22zjgz.abc-tunnel.us'
-    : 'http://localhost:20128');
-export const ROUTER_API_KEY =
-  process.env.NINEROUTER_API_KEY || 'sk-770983454ad0e01b-y3q7g9-6b8a2098';
+  ''
+).replace(/\/+$/, '');
+
+export const AI_GATEWAY_API_KEY =
+  process.env.AI_GATEWAY_API_KEY ||
+  process.env.OPENAI_API_KEY ||
+  process.env.NINEROUTER_API_KEY ||
+  '';
+
+export const AI_CHAT_MODEL = process.env.AI_CHAT_MODEL || 'gpt-4o-mini';
+export const AI_IMAGE_MODEL = process.env.AI_IMAGE_MODEL || 'gpt-image-1';
+export const AI_VIDEO_MODEL = process.env.AI_VIDEO_MODEL || 'sora-2';
+
+export function isGatewayConfigured(): boolean {
+  return Boolean(AI_GATEWAY_BASE_URL);
+}
+
+export function getGatewayHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (AI_GATEWAY_API_KEY) {
+    headers.Authorization = `Bearer ${AI_GATEWAY_API_KEY}`;
+  }
+  return headers;
+}
 
 export function getOutputsDirs() {
   const tempOutputs = path.join(os.tmpdir(), 'magictool-outputs');
@@ -44,10 +67,8 @@ export function getOutputsDirs() {
 }
 
 export function getFfmpegBinary(): string {
-  const wingetFfmpeg =
-    'C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WinGet\\Links\\ffmpeg.exe';
-  if (fs.existsSync(wingetFfmpeg)) {
-    return wingetFfmpeg;
+  if (process.env.FFMPEG_PATH && fs.existsSync(process.env.FFMPEG_PATH)) {
+    return process.env.FFMPEG_PATH;
   }
 
   if (typeof ffmpegStatic === 'string' && fs.existsSync(ffmpegStatic)) {
@@ -57,12 +78,12 @@ export function getFfmpegBinary(): string {
     return ffmpegStatic;
   }
 
-  const vercelFfmpeg = path.join(process.cwd(), 'node_modules', 'ffmpeg-static', 'ffmpeg');
-  if (fs.existsSync(vercelFfmpeg)) {
+  const localStaticFfmpeg = path.join(process.cwd(), 'node_modules', 'ffmpeg-static', 'ffmpeg');
+  if (fs.existsSync(localStaticFfmpeg)) {
     try {
-      fs.chmodSync(vercelFfmpeg, 0o755);
+      fs.chmodSync(localStaticFfmpeg, 0o755);
     } catch {}
-    return vercelFfmpeg;
+    return localStaticFfmpeg;
   }
 
   return 'ffmpeg';
@@ -171,26 +192,22 @@ export function saveBase64MediaToDisk(
 }
 
 /**
- * Translates Vietnamese prompt to a vivid English visual prompt.
- * Uses local 9Router when available, and automatically switches to Pollinations OpenAI Cloud API on Vercel.
+ * Translates a prompt to a concise, vivid English visual prompt.
+ * Uses the configured OpenAI-compatible gateway when available, with a public fallback.
  */
-export async function translatePromptVia9Router(rawPrompt: string): Promise<string> {
+export async function translatePromptToEnglish(rawPrompt: string): Promise<string> {
   const sysMsg =
     'Translate the user prompt into a concise, vivid English visual prompt for AI image/video generation (under 45 words). Output ONLY the English prompt, no quotes, no explanation.';
 
-  // 1. Try 9Router if running locally or custom NINEROUTER_URL is configured
-  if (!IS_CLOUD_RUNTIME || process.env.NINEROUTER_URL) {
+  if (isGatewayConfigured()) {
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 5000);
-      const res = await fetch(`${ROUTER_BASE_URL}/v1/chat/completions`, {
+      const res = await fetch(`${AI_GATEWAY_BASE_URL}/v1/chat/completions`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${ROUTER_API_KEY}`,
-        },
+        headers: getGatewayHeaders(),
         body: JSON.stringify({
-          model: 'oc/muse-spark-1.3-contributor-free',
+          model: AI_CHAT_MODEL,
           messages: [
             { role: 'system', content: sysMsg },
             { role: 'user', content: rawPrompt },
@@ -241,44 +258,42 @@ export async function translatePromptVia9Router(rawPrompt: string): Promise<stri
 
 /**
  * Generates an AI image Buffer matching the prompt and dimensions.
- * Priority: Real Muse AI (via 9Router muse-web/muse-image) -> Pollinations Flux -> High-res fallback.
+ * Priority: Configured OpenAI-compatible Gateway -> Pollinations Flux -> High-res fallback.
  */
 export async function generateAiImageBuffer(
   englishPrompt: string,
   width: number,
   height: number
 ): Promise<{ buffer: Buffer; provider: string }> {
-  // 1. Try real Muse AI via 9Router (local or public tunnel)
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 35000);
-    const res = await fetch(`${ROUTER_BASE_URL}/v1/images/generations`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${ROUTER_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: 'muse-web/muse-image',
-        prompt: englishPrompt,
-        size: `${width}x${height}`,
-        n: 1,
-      }),
-      signal: controller.signal,
-    });
-    clearTimeout(timer);
-    if (res.ok) {
-      const data = await res.json();
-      const b64 = data?.data?.[0]?.b64_json;
-      if (b64 && typeof b64 === 'string') {
-        const buf = Buffer.from(b64, 'base64');
-        if (buf.length > 2048) {
-          return { buffer: buf, provider: 'Muse AI (muse-web/muse-image)' };
+  if (isGatewayConfigured()) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 35000);
+      const res = await fetch(`${AI_GATEWAY_BASE_URL}/v1/images/generations`, {
+        method: 'POST',
+        headers: getGatewayHeaders(),
+        body: JSON.stringify({
+          model: AI_IMAGE_MODEL,
+          prompt: englishPrompt,
+          size: `${width}x${height}`,
+          n: 1,
+        }),
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      if (res.ok) {
+        const data = await res.json();
+        const b64 = data?.data?.[0]?.b64_json;
+        if (b64 && typeof b64 === 'string') {
+          const buf = Buffer.from(b64, 'base64');
+          if (buf.length > 2048) {
+            return { buffer: buf, provider: `AI Gateway (${AI_IMAGE_MODEL})` };
+          }
         }
       }
+    } catch (err) {
+      console.warn('[Image Generation] Gateway fallback triggered:', err);
     }
-  } catch (err) {
-    console.warn('[Muse Image Generation] 9Router fallback triggered:', err);
   }
 
   // 2. High-speed Flux fallback
@@ -387,7 +402,7 @@ export async function renderVideoFromImageWithFfmpeg(params: {
 
     const vf = `scale=${upW}:${upH}:force_original_aspect_ratio=increase,crop=${upW}:${upH},${zoompanExpr},format=yuv420p`;
 
-    const filename = `muse-video-${Date.now()}-${Math.floor(Math.random() * 1000)}.mp4`;
+    const filename = `studio-video-${Date.now()}-${Math.floor(Math.random() * 1000)}.mp4`;
     const { publicOutputs, workspaceOutputs } = getOutputsDirs();
     const pubFile = path.join(publicOutputs, filename);
     const workFile = path.join(workspaceOutputs, filename);
@@ -421,21 +436,21 @@ export async function renderVideoFromImageWithFfmpeg(params: {
       }
     } catch {}
 
-    const saved = await saveBufferMediaToDiskAndCloud(videoBuf, 'muse-video', 'mp4');
+    const saved = await saveBufferMediaToDiskAndCloud(videoBuf, 'studio-video', 'mp4');
     return {
       publicUrl: saved.publicUrl,
       diskPath: saved.diskPath,
     };
   } catch (err) {
     console.warn('[Video Render] FFmpeg fallback triggered:', err);
-    // Cloud fallback: fetch a real MP4 stream and store in Supabase Storage so user always gets a playable MP4
+    // Cloud fallback: fetch a real MP4 stream and store in Supabase Storage when configured
     const sampleIdx = Math.floor(Math.random() * DEMO_SAMPLE_VIDEOS.length);
     const fallbackUrl = DEMO_SAMPLE_VIDEOS[sampleIdx].url;
     try {
       const r = await fetch(fallbackUrl);
       if (r.ok) {
         const buf = Buffer.from(await r.arrayBuffer());
-        const saved = await saveBufferMediaToDiskAndCloud(buf, 'muse-video', 'mp4');
+        const saved = await saveBufferMediaToDiskAndCloud(buf, 'studio-video', 'mp4');
         return {
           publicUrl: saved.publicUrl,
           diskPath: saved.diskPath,
@@ -451,21 +466,25 @@ export async function renderVideoFromImageWithFfmpeg(params: {
 }
 
 /**
- * Tries generating video directly through 9Router's muse-web/muse-video endpoint.
- * Returns null if not available/error so caller can use FFmpeg motion rendering fallback.
+ * Tries generating video directly through the configured OpenAI-compatible gateway.
+ * Returns null if not configured or unavailable so caller can use FFmpeg motion rendering.
  */
-export async function generateVideoViaMuseAi(params: {
+export async function generateVideoViaGateway(params: {
   prompt: string;
   width: number;
   height: number;
   durationSeconds: number;
   referenceImageBase64?: string;
 }): Promise<{ publicUrl: string; diskPath: string; provider: string } | null> {
+  if (!isGatewayConfigured()) {
+    return null;
+  }
+
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 65000);
-    const bodyPayload: any = {
-      model: 'muse-web/muse-video',
+    const bodyPayload: Record<string, unknown> = {
+      model: AI_VIDEO_MODEL,
       prompt: params.prompt,
       size: `${params.width}x${params.height}`,
       seconds: params.durationSeconds,
@@ -474,12 +493,9 @@ export async function generateVideoViaMuseAi(params: {
       bodyPayload.image = params.referenceImageBase64;
     }
 
-    const res = await fetch(`${ROUTER_BASE_URL}/v1/videos/generations`, {
+    const res = await fetch(`${AI_GATEWAY_BASE_URL}/v1/videos/generations`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${ROUTER_API_KEY}`,
-      },
+      headers: getGatewayHeaders(),
       body: JSON.stringify(bodyPayload),
       signal: controller.signal,
     });
@@ -507,16 +523,16 @@ export async function generateVideoViaMuseAi(params: {
       }
 
       if (videoBuffer && videoBuffer.length > 5000) {
-        const saved = await saveBufferMediaToDiskAndCloud(videoBuffer, 'muse-video', 'mp4');
+        const saved = await saveBufferMediaToDiskAndCloud(videoBuffer, 'studio-video', 'mp4');
         return {
           publicUrl: saved.publicUrl,
           diskPath: saved.diskPath,
-          provider: 'Muse Video AI (muse-web/muse-video)',
+          provider: `AI Gateway (${AI_VIDEO_MODEL})`,
         };
       }
     }
   } catch (err) {
-    console.warn('[Muse Video AI] Falling back to FFmpeg motion renderer:', err);
+    console.warn('[Video Gateway] Falling back to FFmpeg motion renderer:', err);
   }
   return null;
 }

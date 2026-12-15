@@ -2,13 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import path from 'path';
 import fs from 'fs';
 import {
-  translatePromptVia9Router,
+  translatePromptToEnglish,
   generateAiImageBuffer,
   saveBufferMediaToDisk,
   saveBase64MediaToDisk,
   saveBufferMediaToDiskAndCloud,
   renderVideoFromImageWithFfmpeg,
-  generateVideoViaMuseAi,
+  generateVideoViaGateway,
   getOutputsDirs,
 } from '@/lib/router-config';
 import { synthesizeVoiceover, composeVideoMaster } from '@/lib/tts-service';
@@ -78,10 +78,10 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const englishCore = await translatePromptVia9Router(String(prompt).trim());
+    const englishCore = await translatePromptToEnglish(String(prompt).trim());
 
-    // 2. Try native Muse Video AI via 9Router (local or public tunnel)
-    const museVideo = await generateVideoViaMuseAi({
+    // 2. Try native video generation via configured AI Gateway
+    const gatewayVideo = await generateVideoViaGateway({
       prompt: englishCore,
       width,
       height,
@@ -93,12 +93,12 @@ export async function POST(req: NextRequest) {
 
     let rawVideoUrl = '';
     let rawVideoDiskPath = '';
-    let videoProvider = 'Muse Video Motion Engine';
+    let videoProvider = 'FFmpeg Motion Engine';
 
-    if (museVideo) {
-      rawVideoUrl = museVideo.publicUrl;
-      rawVideoDiskPath = museVideo.diskPath;
-      videoProvider = museVideo.provider;
+    if (gatewayVideo) {
+      rawVideoUrl = gatewayVideo.publicUrl;
+      rawVideoDiskPath = gatewayVideo.diskPath;
+      videoProvider = gatewayVideo.provider;
     } else {
       // 3. Fallback: If no reference image, generate AI keyframe matching prompt
       if (!inputImagePath) {
@@ -155,19 +155,19 @@ export async function POST(req: NextRequest) {
             width,
             height,
             enableSubtitles: Boolean(enableSubtitles),
-            subtitleStyle: subtitleStyle as any,
+            subtitleStyle: subtitleStyle as 'tiktok-yellow' | 'modern-white' | 'neon-cyan',
           });
 
           if (masterBuf && masterBuf.length > 5000) {
             const savedMaster = await saveBufferMediaToDiskAndCloud(
               masterBuf,
-              'muse-master',
+              'studio-master',
               'mp4'
             );
             return NextResponse.json({
               success: true,
               isDemo: false,
-              provider: `${videoProvider} + Edge Voice & Subtitles + Supabase`,
+              provider: `${videoProvider} + Edge Voice & Subtitles`,
               assetUrl: savedMaster.publicUrl,
               savedFilePath: savedMaster.diskPath,
             });
@@ -181,15 +181,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       isDemo: false,
-      provider: `${videoProvider} + Supabase Cloud Storage`,
+      provider: videoProvider,
       assetUrl: rawVideoUrl,
       savedFilePath: rawVideoDiskPath,
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
       {
         success: false,
-        error: err?.message || 'Lỗi khi kết xuất Video MP4.',
+        error: err instanceof Error ? err.message : 'Lỗi khi kết xuất Video MP4.',
       },
       { status: 500 }
     );
